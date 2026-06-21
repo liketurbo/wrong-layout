@@ -1,0 +1,9 @@
+# Generated extension packages
+dist/
+*.zip
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

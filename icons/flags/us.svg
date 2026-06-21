@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1235 650">
+  <defs>
+    <pattern id="stars6" width="99" height="70" patternUnits="userSpaceOnUse">
+      <path fill="#fff" d="m33 8 3.1 9.5h10l-8.1 5.9 3.1 9.5-8.1-5.9-8.1 5.9 3.1-9.5-8.1-5.9h10z"/>
+    </pattern>
+    <pattern id="stars5" width="99" height="70" patternUnits="userSpaceOnUse" patternTransform="translate(49.5 35)">
+      <path fill="#fff" d="m33 8 3.1 9.5h10l-8.1 5.9 3.1 9.5-8.1-5.9-8.1 5.9 3.1-9.5-8.1-5.9h10z"/>
+    </pattern>
+  </defs>
+
+  <path fill="#fff" d="M0 0h1235v650H0z"/>
+  <path fill="#b22234" d="M0 0h1235v50H0zm0 100h1235v50H0zm0 100h1235v50H0zm0 100h1235v50H0zm0 100h1235v50H0zm0 100h1235v50H0zm0 100h1235v50H0z"/>
+
+  <path fill="#3c3b6e" d="M0 0h494v350H0z"/>
+  <path fill="url(#stars6)" d="M0 0h494v350H0z"/>
+  <path fill="url(#stars5)" d="M0 0h445.5v315H0z"/>
+</svg>
