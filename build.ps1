@@ -5,6 +5,9 @@ $dist = Join-Path $root "dist"
 $firefoxManifest = Join-Path $root "manifest.json"
 $chromeManifest = Join-Path $root "manifest.chrome.json"
 
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+
 $firefox = Get-Content -Raw -LiteralPath $firefoxManifest | ConvertFrom-Json
 $chrome = Get-Content -Raw -LiteralPath $chromeManifest | ConvertFrom-Json
 
@@ -45,34 +48,66 @@ function New-ExtensionPackage {
     [string[]] $BrowserFiles
   )
 
-  $stage = Join-Path $dist "$Browser-stage"
   $archive = Join-Path $dist "wrong-layout-$Browser-$version.zip"
 
-  Assert-InDist $stage
   Assert-InDist $archive
-
-  if (Test-Path -LiteralPath $stage) {
-    Remove-Item -LiteralPath $stage -Recurse -Force
-  }
-
-  New-Item -ItemType Directory -Path $stage -Force | Out-Null
-  Copy-Item -LiteralPath $Manifest -Destination (Join-Path $stage "manifest.json")
-
-  foreach ($item in $sharedFiles + $BrowserFiles) {
-    $source = Join-Path $root $item
-    $destination = Join-Path $stage $item
-    $parent = Split-Path -Parent $destination
-
-    New-Item -ItemType Directory -Path $parent -Force | Out-Null
-    Copy-Item -LiteralPath $source -Destination $destination -Recurse
-  }
 
   if (Test-Path -LiteralPath $archive) {
     Remove-Item -LiteralPath $archive -Force
   }
 
-  Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $archive
-  Remove-Item -LiteralPath $stage -Recurse -Force
+  $stream = [System.IO.File]::Open(
+    $archive,
+    [System.IO.FileMode]::CreateNew
+  )
+  $zip = [System.IO.Compression.ZipArchive]::new(
+    $stream,
+    [System.IO.Compression.ZipArchiveMode]::Create
+  )
+
+  try {
+    $files = @(
+      @{
+        Source = $Manifest
+        Entry = "manifest.json"
+      }
+    )
+
+    foreach ($item in $sharedFiles + $BrowserFiles) {
+      $source = Join-Path $root $item
+
+      if (Test-Path -LiteralPath $source -PathType Container) {
+        $files += Get-ChildItem -LiteralPath $source -File -Recurse |
+          ForEach-Object {
+            $relativePath = $_.FullName.Substring(
+              $root.TrimEnd("\", "/").Length + 1
+            )
+
+            @{
+              Source = $_.FullName
+              Entry = $relativePath.Replace("\", "/")
+            }
+          }
+      } else {
+        $files += @{
+          Source = $source
+          Entry = $item.Replace("\", "/")
+        }
+      }
+    }
+
+    foreach ($file in $files) {
+      [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
+        $zip,
+        $file.Source,
+        $file.Entry,
+        [System.IO.Compression.CompressionLevel]::Optimal
+      ) | Out-Null
+    }
+  } finally {
+    $zip.Dispose()
+    $stream.Dispose()
+  }
 
   Write-Host "Built $archive"
 }
