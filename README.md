@@ -94,4 +94,4 @@ build.ps1                  Reproducible package builder
 
 ## License
 
-No license has been selected yet.
+Wrong Layout is available under the [MIT License](LICENSE).
